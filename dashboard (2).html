@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>현대엘리베이터 시장 분석 대시보드</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--green:#1D9E75;--green-l:#E1F5EE;--green-d:#0F6E56;--red:#D85A30;--red-l:#FAECE7;--red-d:#993C1D;--gray:#888780;--gray-l:#F1EFE8;--gray-d:#5F5E5A;--blue:#3266ad;--blue-l:#E6F1FB;--blue-d:#185FA5;--amber-l:#FAEEDA;--amber-d:#854F0B;--text:#1a1a1a;--text2:#555;--text3:#999;--bg:#f7f7f5;--bdr:rgba(0,0,0,0.09);--r:12px;--rs:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+.nav{background:#fff;border-bottom:.5px solid var(--bdr);padding:0 1.5rem;display:flex;align-items:center;position:sticky;top:0;z-index:100}
+.nav-brand{font-size:14px;font-weight:700;color:var(--green-d);padding:.85rem 1.2rem .85rem 0;border-right:.5px solid var(--bdr);margin-right:.75rem;white-space:nowrap}
+.nav-tab{font-size:13px;color:var(--text2);padding:.85rem .9rem;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.nav-tab.active{color:var(--green-d);border-bottom-color:var(--green);font-weight:600}
+.nav-r{margin-left:auto;font-size:11px;background:var(--green-l);color:var(--green-d);border-radius:20px;padding:3px 10px;font-weight:600}
+.page{display:none;padding:1.5rem 1.5rem 3rem;max-width:1100px;margin:0 auto}
+.page.active{display:block}
+.ph{margin-bottom:1.25rem}
+.ph h1{font-size:19px;font-weight:700;margin-bottom:.2rem}
+.ph p{font-size:12px;color:var(--text2)}
+.kpi-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+.kpi{background:#fff;border-radius:var(--rs);padding:.9rem 1rem;border:.5px solid var(--bdr)}
+.kpi-l{font-size:11px;color:var(--text2);margin-bottom:.35rem}
+.kpi-v{font-size:22px;font-weight:700;line-height:1}
+.kpi-c{font-size:11px;margin-top:.25rem}
+.up{color:var(--green-d)}.dn{color:var(--red-d)}.fl{color:var(--gray-d)}
+.card{background:#fff;border-radius:var(--r);border:.5px solid var(--bdr);padding:1.1rem 1.3rem}
+.ct{font-size:13px;font-weight:600;margin-bottom:.9rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:1.25rem}
+.mb{margin-bottom:1.25rem}
+.cw{position:relative}.h230{height:230px}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px;font-size:12px;color:var(--text2)}
+.li{display:flex;align-items:center;gap:4px}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.ms-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.ms-tbl th{font-size:11px;font-weight:600;color:var(--text2);text-align:left;padding:5px 7px;border-bottom:.5px solid var(--bdr);white-space:nowrap}
+.ms-tbl td{padding:5px 7px;border-bottom:.5px solid var(--bdr);vertical-align:middle}
+.bc{display:flex;align-items:center;gap:5px}
+.bt{flex:1;height:5px;background:#eee;border-radius:3px}
+.bf{height:100%;border-radius:3px}
+.pv{font-size:12px;font-weight:600;min-width:34px}
+.yb{font-size:10px;padding:2px 6px;border-radius:8px;white-space:nowrap}
+.seg-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem}
+.sc{background:#fff;border-radius:var(--r);border:.5px solid var(--bdr);padding:.9rem;cursor:pointer;position:relative}
+.sc:hover{border-color:#aaa}
+.sc.sel-pos{border:2px solid var(--green)}
+.sc.sel-neg{border:2px solid var(--red)}
+.sc.sel-mid{border:2px solid var(--gray)}
+.sn{font-size:13px;font-weight:600;margin-bottom:1px}
+.ss{font-size:11px;color:var(--text3);margin-bottom:.45rem}
+.st{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;margin-bottom:.45rem}
+.tp{background:var(--green-l);color:var(--green-d)}.tn{background:var(--red-l);color:var(--red-d)}.tm{background:var(--gray-l);color:var(--gray-d)}
+.sv{font-size:21px;font-weight:700;line-height:1;margin-bottom:.15rem}
+.sl{font-size:11px;color:var(--text2);margin-bottom:.45rem}
+.strk{height:5px;background:#eee;border-radius:3px;margin-bottom:.45rem}
+.sfill{height:100%;border-radius:3px}
+.str{display:flex;gap:8px;font-size:11px;color:var(--text2);flex-wrap:wrap}
+.pc{position:absolute;top:.7rem;right:.7rem;font-size:10px;background:var(--bg);border-radius:10px;padding:2px 6px;color:var(--text2)}
+.pp{background:var(--bg);border-radius:var(--r);padding:1.1rem 1.2rem;margin-bottom:1.25rem;display:none}
+.pp.open{display:block}
+.ppt{font-size:15px;font-weight:700;margin-bottom:.2rem}
+.pps{font-size:12px;color:var(--text2);margin-bottom:1rem}
+.pcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.pj{background:#fff;border:.5px solid var(--bdr);border-radius:0 var(--rs) var(--rs) 0;padding:.7rem .85rem}
+.pj.c완료{border-left:3px solid var(--green)}
+.pj.c진행중{border-left:3px solid var(--blue)}
+.pj.c지연{border-left:3px solid var(--red)}
+.pj.c착수전{border-left:3px solid var(--gray)}
+.pm{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:.3rem}
+.bd{font-size:10px;padding:2px 5px;border-radius:7px;font-weight:600}
+.b완료{background:var(--green-l);color:var(--green-d)}.b진행중{background:var(--blue-l);color:var(--blue-d)}.b지연{background:var(--amber-l);color:var(--amber-d)}.b착수전{background:var(--gray-l);color:var(--gray-d)}.bid{background:var(--bg);color:var(--text2)}
+.ptl{font-size:12px;font-weight:600;line-height:1.3;margin-bottom:.2rem}
+.pdc{font-size:11px;color:var(--text2);line-height:1.4}
+.ins{background:#EBF4FF;border-left:3px solid var(--blue);border-radius:0 var(--rs) var(--rs) 0;padding:.6rem .9rem;font-size:12px;line-height:1.6;margin-top:1rem}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-brand">현대엘리베이터 시장분석</div>
+  <div class="nav-tab active" onclick="showPage('market',this)">시장 현황</div>
+  <div class="nav-tab" onclick="showPage('seg',this)">세그먼트 × 과제</div>
+  <div class="nav-r" id="badge"></div>
+</nav>
+
+<div class="page active" id="page-market">
+  <div class="ph"><h1>국내 승강기 설치 시장 현황</h1><p id="ph-sub"></p></div>
+  <div class="kpi-g" id="kpiG"></div>
+  <div class="g2 mb">
+    <div class="card"><div class="ct">NI / RM 분기별 설치 추이</div>
+      <div class="leg"><span class="li"><span class="ld" style="background:#3266ad"></span>NI 신규설치</span><span class="li"><span class="ld" style="background:#73726c"></span>RM 리모델링</span></div>
+      <div class="cw h230"><canvas id="trendC"></canvas></div></div>
+    <div class="card"><div class="ct">최신 분기 NI 세그먼트별 현대 M/S</div>
+      <div class="cw h230"><canvas id="pieC"></canvas></div></div>
+  </div>
+  <div class="card mb"><div class="ct">제조사별 NI 시장점유율</div><div style="overflow-x:auto" id="msTbl"></div></div>
+  <div class="g2 mb">
+    <div class="card"><div class="ct">제조사별 NI M/S 추이</div>
+      <div class="leg" id="mfrLeg"></div>
+      <div class="cw h230"><canvas id="mfrC"></canvas></div></div>
+    <div class="card"><div class="ct">최신 분기 NI 광역시도별 YoY</div>
+      <div class="cw h230"><canvas id="sidoC"></canvas></div></div>
+  </div>
+</div>
+
+<div class="page" id="page-seg">
+  <div class="ph"><h1>시장 포지션 &amp; 대응 과제 연계</h1><p>세그먼트별 현대 M/S · 카드 클릭 시 대응 개발 과제 표시</p></div>
+  <div class="seg-g" id="segG"></div>
+  <div class="pp" id="pp">
+    <div class="ppt" id="ppT"></div>
+    <div class="pps" id="ppS"></div>
+    <div class="pcg" id="ppC"></div>
+    <div id="ppI"></div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   데이터 블록 — 매달 Claude에게 CSV 전달 시 이 블록 교체
+   기준: 2026 Q1 (누적 데이터 2010.01 ~ 2026.03)
+   ════════════════════════════════════════════════════════ */
+var D = {"quarters":["2022 Q1","2022 Q2","2022 Q3","2022 Q4","2023 Q1","2023 Q2","2023 Q3","2023 Q4","2024 Q1","2024 Q2","2024 Q3","2024 Q4","2025 Q1","2025 Q2","2025 Q3","2025 Q4","2026 Q1"],"latest_q":"2026 Q1","prev_yoy_q":"2025 Q1","ni_by_q":{"2022 Q1":7902,"2022 Q2":8646,"2022 Q3":7948,"2022 Q4":8604,"2023 Q1":7569,"2023 Q2":7835,"2023 Q3":7203,"2023 Q4":7469,"2024 Q1":7077,"2024 Q2":6924,"2024 Q3":7080,"2024 Q4":6790,"2025 Q1":5454,"2025 Q2":5654,"2025 Q3":5110,"2025 Q4":4832,"2026 Q1":4488},"rm_by_q":{"2022 Q1":3205,"2022 Q2":3389,"2022 Q3":2425,"2022 Q4":3974,"2023 Q1":3467,"2023 Q2":4183,"2023 Q3":4418,"2023 Q4":4801,"2024 Q1":4928,"2024 Q2":5348,"2024 Q3":4938,"2024 Q4":5799,"2025 Q1":3283,"2025 Q2":4432,"2025 Q3":3566,"2025 Q4":3882,"2026 Q1":2813},"mfr_ni_pct":{"현대":{"2022 Q1":41.0,"2022 Q2":40.0,"2022 Q3":35.5,"2022 Q4":37.8,"2023 Q1":38.7,"2023 Q2":41.0,"2023 Q3":42.1,"2023 Q4":37.3,"2024 Q1":33.8,"2024 Q2":39.3,"2024 Q3":38.4,"2024 Q4":36.3,"2025 Q1":37.3,"2025 Q2":32.9,"2025 Q3":31.5,"2025 Q4":28.5,"2026 Q1":33.4},"티케이":{"2022 Q1":24.4,"2022 Q2":26.4,"2022 Q3":28.4,"2022 Q4":26.0,"2023 Q1":25.5,"2023 Q2":24.3,"2023 Q3":22.4,"2023 Q4":21.6,"2024 Q1":23.2,"2024 Q2":22.0,"2024 Q3":18.9,"2024 Q4":21.5,"2025 Q1":22.8,"2025 Q2":22.0,"2025 Q3":25.6,"2025 Q4":23.4,"2026 Q1":23.2},"오티스":{"2022 Q1":11.1,"2022 Q2":11.4,"2022 Q3":13.5,"2022 Q4":13.5,"2023 Q1":13.9,"2023 Q2":13.8,"2023 Q3":13.3,"2023 Q4":16.8,"2024 Q1":18.6,"2024 Q2":14.6,"2024 Q3":15.6,"2024 Q4":13.4,"2025 Q1":12.2,"2025 Q2":14.4,"2025 Q3":14.2,"2025 Q4":14.0,"2026 Q1":15.2},"미쓰비시":{"2022 Q1":5.0,"2022 Q2":6.0,"2022 Q3":5.6,"2022 Q4":4.8,"2023 Q1":4.7,"2023 Q2":5.1,"2023 Q3":4.7,"2023 Q4":5.4,"2024 Q1":4.7,"2024 Q2":4.8,"2024 Q3":7.4,"2024 Q4":5.4,"2025 Q1":4.3,"2025 Q2":9.0,"2025 Q3":7.6,"2025 Q4":7.2,"2026 Q1":4.1},"기타":{"2022 Q1":18.5,"2022 Q2":16.3,"2022 Q3":17.1,"2022 Q4":17.9,"2023 Q1":17.3,"2023 Q2":15.8,"2023 Q3":17.5,"2023 Q4":18.9,"2024 Q1":19.8,"2024 Q2":19.4,"2024 Q3":19.7,"2024 Q4":23.3,"2025 Q1":23.4,"2025 Q2":21.7,"2025 Q3":21.1,"2025 Q4":26.8,"2026 Q1":24.0}},"seg_ms":{"NI-STO":{"2022 Q1":35.5,"2022 Q2":33.4,"2022 Q3":30.5,"2022 Q4":32.7,"2023 Q1":33.2,"2023 Q2":32.1,"2023 Q3":32.2,"2023 Q4":29.7,"2024 Q1":29.4,"2024 Q2":31.1,"2024 Q3":30.7,"2024 Q4":28.6,"2025 Q1":28.9,"2025 Q2":26.5,"2025 Q3":26.8,"2025 Q4":25.3,"2026 Q1":26.5},"NI-APT":{"2022 Q1":56.2,"2022 Q2":52.3,"2022 Q3":44.1,"2022 Q4":49.0,"2023 Q1":47.1,"2023 Q2":54.1,"2023 Q3":56.7,"2023 Q4":49.5,"2024 Q1":45.2,"2024 Q2":51.3,"2024 Q3":51.9,"2024 Q4":49.3,"2025 Q1":47.4,"2025 Q2":35.7,"2025 Q3":37.7,"2025 Q4":38.2,"2026 Q1":45.3},"NI-APT外":{"2022 Q1":32.8,"2022 Q2":36.1,"2022 Q3":33.4,"2022 Q4":33.9,"2023 Q1":36.4,"2023 Q2":34.1,"2023 Q3":32.0,"2023 Q4":28.3,"2024 Q1":21.5,"2024 Q2":28.1,"2024 Q3":24.4,"2024 Q4":28.2,"2025 Q1":31.7,"2025 Q2":36.2,"2025 Q3":28.2,"2025 Q4":21.1,"2026 Q1":24.1},"RM-STO":{"2022 Q1":29.3,"2022 Q2":28.9,"2022 Q3":21.9,"2022 Q4":32.2,"2023 Q1":23.9,"2023 Q2":25.0,"2023 Q3":23.1,"2023 Q4":25.6,"2024 Q1":25.1,"2024 Q2":24.2,"2024 Q3":21.6,"2024 Q4":27.6,"2025 Q1":21.3,"2025 Q2":26.8,"2025 Q3":23.1,"2025 Q4":31.3,"2026 Q1":27.3},"RM-APT":{"2022 Q1":51.2,"2022 Q2":48.3,"2022 Q3":44.0,"2022 Q4":47.8,"2023 Q1":46.6,"2023 Q2":40.0,"2023 Q3":42.4,"2023 Q4":45.2,"2024 Q1":42.6,"2024 Q2":46.3,"2024 Q3":42.9,"2024 Q4":40.0,"2025 Q1":32.0,"2025 Q2":40.0,"2025 Q3":32.3,"2025 Q4":43.9,"2026 Q1":44.6},"RM-APT外":{"2022 Q1":26.2,"2022 Q2":28.2,"2022 Q3":21.1,"2022 Q4":19.8,"2023 Q1":22.3,"2023 Q2":23.4,"2023 Q3":14.6,"2023 Q4":19.0,"2024 Q1":18.3,"2024 Q2":24.6,"2024 Q3":19.4,"2024 Q4":22.0,"2025 Q1":19.3,"2025 Q2":23.4,"2025 Q3":19.0,"2025 Q4":21.1,"2026 Q1":24.4}},"sido":{"경기":{"cur":1207,"prev":1642},"서울":{"cur":759,"prev":841},"인천":{"cur":335,"prev":481},"부산":{"cur":319,"prev":280},"충북":{"cur":222,"prev":305},"경북":{"cur":206,"prev":226},"충남":{"cur":186,"prev":199},"경남":{"cur":178,"prev":249},"강원":{"cur":167,"prev":198},"전남":{"cur":165,"prev":157},"대구":{"cur":153,"prev":236},"광주":{"cur":150,"prev":144},"전북":{"cur":136,"prev":136},"대전":{"cur":127,"prev":156},"울산":{"cur":72,"prev":114}}};
+
+var PROJS=[
+  {segs:['NI-STO','NI-APT','NI-APT外'],id:'23-T2-01',title:'300mpm 저피트 구조 Ph.1',st:'완료',desc:'T사 3900·O사 4000mm 대비 2500mm로 초고속 경쟁우위 확보'},
+  {segs:['NI-STO','NI-APT','NI-APT外'],id:'23-T2-02',title:'300mpm 저피트 구조 Ph.2',st:'착수전',desc:'Ph.1 확장. 초고속 세그먼트 압도 우위 고착화'},
+  {segs:['NI-STO','NI-APT'],id:'24-T2-01',title:'Smart Seamless 호출 개발',st:'지연',desc:'TKE·오티스·미쓰비시 BT/NFC/QR 출시 완료 — 당사만 미출시. NI STO/APT 경쟁력 회복 시급'},
+  {segs:['NI-STO','NI-APT','NI-APT外'],id:'25-T2-02',title:'N:EX MRL Duty 확장 (1350/1600kg)',st:'지연',desc:'고하중 STO/APT 수주 대응. 1350·1600kg에서 90/105mpm 확장'},
+  {segs:['NI-STO','NI-APT','NI-APT外'],id:'26-T1-02',title:'차세대 Luxen System',st:'진행중',desc:'OTIS Gen3·TKE Meta200 대응. 원가절감 + 글로벌 적용성 강화'},
+  {segs:['NI-STO','NI-APT','NI-APT外'],id:'26-T2-01',title:'N:EX MRL 1800kg 확장',st:'진행중',desc:'오티스 2000kg·TKE 2000kg 대비 하중 격차 축소'},
+  {segs:['NI-STO','NI-APT','NI-APT外'],id:'26-T2-02',title:'고속 MR 원가절감',st:'진행중',desc:'경쟁사 대비 8~10% 고가 → 제어반 통합·구조 원가절감'},
+  {segs:['NI-STO','NI-APT','NI-APT外'],id:'25-T2-11',title:'105mpm 이하 N:EX 통합',st:'착수전',desc:'기종 중복 정리, 경쟁력 제품으로 일원화. 비용구조 개선'},
+  {segs:['NI-APT','NI-APT外'],id:'26-T1-01',title:'차세대 고속 MRL (180mpm)',st:'진행중',desc:'경쟁사 MRL 최고 150mpm → 30mpm 속도 갭 확대. APT 고층 수주 강화'},
+  {segs:['NI-APT','NI-APT外'],id:'26-T2-07',title:'NVH 모니터링 시스템 Ph.1',st:'진행중',desc:'MEMS 진동·소음 모니터링 + MIRI 연계. APT 품질 세일즈 포인트'},
+  {segs:['NI-APT','NI-APT外'],id:'26-T2-06',title:'빌트인 에어케어 시스템',st:'진행중',desc:'타사 사례 없음. APT 차별 세일즈 포인트 선도'},
+  {segs:['NI-APT'],id:'25-T2-03',title:'Premium 군관리 Ph.1~3',st:'진행중',desc:'AI Vision·DSS 재할당·로봇 연동. 대형 APT 군관리 경쟁력'},
+  {segs:['NI-APT','NI-APT外'],id:'25-T2-18',title:'Premium 전장품 Ph.1',st:'진행중',desc:'햅틱 버튼·29인치 터치 — 국내 경쟁사 미적용. 프리미엄 APT 차별화'},
+  {segs:['NI-APT','NI-APT外'],id:'26-T2-05',title:'비스포크 의장',st:'진행중',desc:'모듈식 인테리어 확장. 고급화 APT 시장 대응'},
+  {segs:['NI-APT','NI-APT外'],id:'26-T2-14',title:'안면인식 보안기능',st:'착수전',desc:'TKE·오티스·Schindler·KONE 보유 → APT/오피스 보안 대응'},
+  {segs:['NI-APT外','RM-APT外'],id:'26-T2-15',title:'5면 전망 누드엘리베이터',st:'지연',desc:'오티스·TKE·쉰들러 실적 보유 → 상업·오피스 특수 현장 대응'},
+  {segs:['RM-STO','RM-APT','RM-APT外'],id:'25-T1-03',title:'RM 타사 벨트 대응시스템',st:'지연',desc:'오티스 Gen3 출시 완료 → RM 전 세그먼트 대응 지연. 가장 시급한 과제'},
+  {segs:['RM-STO','RM-APT','RM-APT外'],id:'25-T1-04',title:'Gen2 P4 MOD 대응제품',st:'지연',desc:'T1-03 연계. 오티스 Gen2 현장 RM 공백 해소'},
+  {segs:['RM-STO','RM-APT'],id:'26-T2-25',title:'RM N:EX MR 550kg 경쟁력 강화',st:'착수전',desc:'오티스 Gen2 MR 벤치마킹. RM STO/APT 원가·구조 경쟁력'},
+  {segs:['RM-STO','RM-APT','RM-APT外'],id:'25-SP-04',title:'RM 설치공기 단축',st:'진행중',desc:'RM 전 세그먼트 설치 속도 경쟁력. 현장 회전율 개선'},
+  {segs:['RM-APT'],id:'25-T2-09',title:'구기종 MRL 대응 시스템',st:'지연',desc:'노후 MOB MRL RM 수요 대응. 레일 이설 없이 APT RM 수주 확대'},
+  {segs:['RM-APT','RM-APT外'],id:'25-T2-19',title:'표준디자인 옵션 확장',st:'완료',desc:'조명·핸드레일 의장품 확장. APT RM 세일즈 포인트 강화'},
+  {segs:['RM-APT','RM-APT外'],id:'26-SP-06',title:'RM 노바틸 의장 개발',st:'완료',desc:'원가경쟁력 개선. RM APT/APT外 Spec-in 대응'},
+  {segs:['RM-APT'],id:'26-T2-17',title:'ELD 배터리 수명 향상',st:'진행중',desc:'인산철 배터리 + 모니터링. APT RM 유지보수 품질 강화'},
+];
+
+var SEG_META={
+  'NI-STO': {label:'NI · STO',   sub:'신규 · 소형현장',      pos:'mid',posLabel:'유지',     insight:'전체 NI 평균(~36%) 대비 낮은 수준. 소규모 경쟁사 비중이 높아 방어가 어렵고, 24Q1(29.4%)에서 26Q1(26.5%)로 점진 하락 중.'},
+  'NI-APT': {label:'NI · APT',   sub:'신규 · 공동주택',      pos:'pos',posLabel:'우위',     insight:'전체 NI 평균 대비 +9%p 상회하는 핵심 강세 세그먼트. 시장이 수축해도 점유율 방어 성공. 현대의 가장 중요한 안방 세그먼트.'},
+  'NI-APT外':{label:'NI · APT外', sub:'신규 · 상업·오피스',   pos:'neg',posLabel:'열위',     insight:'25Q1(31.7%)에서 26Q1(24.1%)로 -7.6%p 급락. 오티스·TKE 점유 확대 중. 시장 규모도 -36% YoY로 가장 큰 낙폭.'},
+  'RM-STO': {label:'RM · STO',   sub:'리모델링 · 소형현장',   pos:'pos',posLabel:'회복',     insight:'25Q1(21.3%)에서 26Q1(27.3%)로 +6%p 회복. 시장 안정적(-1% YoY). 벨트 RM 대응 과제 완료 시 추가 확대 가능.'},
+  'RM-APT': {label:'RM · APT',   sub:'리모델링 · 공동주택',   pos:'pos',posLabel:'강세 회복', insight:'25Q1(32.0%)에서 26Q1(44.6%)로 +12.6%p 대폭 회복. 오티스에서 재역전. 단, 벨트 RM 과제(T1-03) 지연이 지속되면 재역전 위험.'},
+  'RM-APT外':{label:'RM · APT外', sub:'리모델링 · 상업·오피스', pos:'mid',posLabel:'개선 중',  insight:'24Q1(18.3%)에서 26Q1(24.4%)로 꾸준 상승. 절대 점유율은 낮지만 방향성 긍정적.'},
+};
+
+var MCOL={현대:'#3266ad',티케이:'#73726c',오티스:'#1D9E75',미쓰비시:'#c47c1a',기타:'#b4b2a9'};
+var PCOL={pos:'#1D9E75',neg:'#D85A30',mid:'#888780'};
+var _charts={},_sel=null,gc='rgba(0,0,0,0.06)';
+Chart.defaults.font.family="'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif";
+Chart.defaults.font.size=12;
+
+function mk(id,cfg){if(_charts[id])_charts[id].destroy();_charts[id]=new Chart(document.getElementById(id),cfg);}
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+}
+
+function yH(c,p){var d=+(c-p).toFixed(1);var col=d>0.3?'#1D9E75':d<-0.3?'#D85A30':'#888780';return '<span style="font-weight:600;color:'+col+'">'+(d>0?'+':'')+d+'%p</span>';}
+
+function projsFor(sid){var seen={},out=[];PROJS.forEach(function(p){if(p.segs.indexOf(sid)>=0&&!seen[p.id]){seen[p.id]=1;out.push(p);}});return out;}
+
+function init(){
+  var qs=D.quarters,lq=D.latest_q,pq=D.prev_yoy_q;
+  var rq=qs.slice(-9);
+  var qL=rq.map(function(q){return q.replace(/20(\d\d) Q/,'$1Q');});
+  document.getElementById('badge').textContent='기준: '+lq;
+  document.getElementById('ph-sub').textContent='분석 기준: '+lq+' · 데이터 기간 '+qs[0]+' ~ '+lq;
+
+  var niL=D.ni_by_q[lq],rmL=D.rm_by_q[lq],niP=D.ni_by_q[pq]||niL;
+  var yoy=+(((niL-niP)/niP)*100).toFixed(1);
+  var hms=D.mfr_ni_pct['현대'][lq];
+  document.getElementById('kpiG').innerHTML=[
+    {l:'NI 신규설치 ('+lq+')',v:niL.toLocaleString()+'대',chg:yoy,s:'% YoY'},
+    {l:'RM 리모델링 ('+lq+')',v:rmL.toLocaleString()+'대',chg:null},
+    {l:'현대 NI M/S',v:hms+'%',chg:null},
+    {l:'NI+RM 합계',v:(niL+rmL).toLocaleString()+'대',chg:null},
+  ].map(function(k){
+    var ch='';if(k.chg!==null){var cl=k.chg>0?'up':k.chg<0?'dn':'fl';var ar=k.chg>0?'▲':k.chg<0?'▼':'→';ch='<div class="kpi-c '+cl+'">'+ar+' '+Math.abs(k.chg)+k.s+'</div>';}
+    return '<div class="kpi"><div class="kpi-l">'+k.l+'</div><div class="kpi-v">'+k.v+'</div>'+ch+'</div>';
+  }).join('');
+
+  mk('trendC',{type:'bar',data:{labels:qL,datasets:[
+    {label:'NI',data:rq.map(function(q){return D.ni_by_q[q]||0;}),backgroundColor:'#3266ad',borderRadius:3},
+    {label:'RM',data:rq.map(function(q){return D.rm_by_q[q]||0;}),backgroundColor:'#73726c',borderRadius:3},
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{x:{grid:{color:gc},ticks:{maxRotation:45}},y:{grid:{color:gc},beginAtZero:true}}}});
+
+  var segIds=['NI-STO','NI-APT','NI-APT外'];
+  mk('pieC',{type:'doughnut',data:{
+    labels:segIds.map(function(s){return s.replace('NI-','')+' '+D.seg_ms[s][lq]+'%';}),
+    datasets:[{data:segIds.map(function(s){return D.seg_ms[s][lq]||0;}),backgroundColor:['#3266ad','#1D9E75','#73726c'],borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}},
+      tooltip:{callbacks:{label:function(c){return c.label+' (현대 M/S)';}}}}}}  );
+
+  var mfrs=['현대','티케이','오티스','미쓰비시','기타'];
+  var tqs=qs.slice(-5);
+  var th='<tr><th>제조사</th>'+tqs.map(function(q){return '<th>'+q.replace(/20(\d\d) Q/,'$1Q')+'</th>';}).join('')+'<th>YoY</th></tr>';
+  var tb=mfrs.map(function(m){
+    var col=MCOL[m];
+    var cells=tqs.map(function(q){var p=D.mfr_ni_pct[m][q]||0;var fw=Math.min(p/50*100,100);return '<td><div class="bc"><div class="bt"><div class="bf" style="width:'+fw+'%;background:'+col+'"></div></div><span class="pv">'+p+'%</span></div></td>';});
+    var p1=D.mfr_ni_pct[m][lq]||0,p2=D.mfr_ni_pct[m][pq]||0,d=+(p1-p2).toFixed(1);
+    var bg=d>0.3?'#E1F5EE':d<-0.3?'#FAECE7':'#F1EFE8',fg=d>0.3?'#0F6E56':d<-0.3?'#993C1D':'#5F5E5A';
+    return '<tr><td style="font-weight:600">'+m+'</td>'+cells.join('')+'<td><span class="yb" style="background:'+bg+';color:'+fg+'">'+(d>0?'+':'')+d+'%p</span></td></tr>';
+  }).join('');
+  document.getElementById('msTbl').innerHTML='<table class="ms-tbl"><thead>'+th+'</thead><tbody>'+tb+'</tbody></table>';
+
+  var mfrs4=['현대','티케이','오티스','미쓰비시'];
+  document.getElementById('mfrLeg').innerHTML=mfrs4.map(function(m){return '<span class="li"><span class="ld" style="background:'+MCOL[m]+'"></span>'+m+'</span>';}).join('');
+  mk('mfrC',{type:'line',data:{labels:qL,datasets:mfrs4.map(function(m){return {label:m,data:rq.map(function(q){return D.mfr_ni_pct[m][q]||0;}),borderColor:MCOL[m],backgroundColor:'transparent',tension:.3,pointRadius:3};})},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:gc},ticks:{maxRotation:45}},y:{grid:{color:gc},beginAtZero:true,ticks:{callback:function(v){return v+'%';}}}}}});
+
+  var sido=D.sido,sk=Object.keys(sido);
+  var syoy=sk.map(function(s){var c=sido[s].cur,p=sido[s].prev;return p>0?+((c-p)/p*100).toFixed(1):0;});
+  mk('sidoC',{type:'bar',data:{labels:sk,datasets:[{label:'YoY(%)',data:syoy,backgroundColor:syoy.map(function(v){return v>=0?'#1D9E75':'#D85A30';}),borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{grid:{color:gc},ticks:{callback:function(v){return v+'%';}}},y:{grid:{color:gc},ticks:{font:{size:11}}}}}});
+
+  renderSeg();
+}
+
+function renderSeg(){
+  var lq=D.latest_q,qs=D.quarters;
+  var sids=['NI-STO','NI-APT','NI-APT外','RM-STO','RM-APT','RM-APT外'];
+  document.getElementById('segG').innerHTML=sids.map(function(sid){
+    var m=SEG_META[sid],pc=PCOL[m.pos];
+    var ms=D.seg_ms[sid][lq]||0;
+    var qi=qs.indexOf(lq);
+    var msp=qi>=1?D.seg_ms[sid][qs[qi-1]]||0:ms;
+    var ms4=qi>=4?D.seg_ms[sid][qs[qi-4]]||0:ms;
+    var cnt=projsFor(sid).length;
+    var pct=Math.min(+(ms/60*100).toFixed(0),100);
+    var sc=_sel===sid?' sel-'+m.pos:'';
+    return '<div class="sc'+sc+'" onclick="pickSeg(\''+sid+'\')">'+
+      '<div class="pc">'+cnt+'건</div>'+
+      '<div class="sn">'+m.label+'</div>'+
+      '<div class="ss">'+m.sub+'</div>'+
+      '<span class="st t'+m.pos+'">'+m.posLabel+'</span>'+
+      '<div class="sv" style="color:'+pc+'">'+ms+'%</div>'+
+      '<div class="sl">'+lq+' M/S</div>'+
+      '<div class="strk"><div class="sfill" style="width:'+pct+'%;background:'+pc+'"></div></div>'+
+      '<div class="str"><span>vs 전분기 '+yH(ms,msp)+'</span><span style="color:#ccc">|</span><span>vs 1년전 '+yH(ms,ms4)+'</span></div>'+
+      '</div>';
+  }).join('');
+}
+
+function pickSeg(id){
+  if(_sel===id){_sel=null;document.getElementById('pp').classList.remove('open');renderSeg();return;}
+  _sel=id;
+  var m=SEG_META[id],projs=projsFor(id),ms=D.seg_ms[id][D.latest_q]||0;
+  document.getElementById('ppT').textContent=m.label+' — 대응 개발 과제 ('+projs.length+'건)';
+  document.getElementById('ppS').textContent='현대 M/S '+ms+'% · '+D.latest_q+' 기준';
+  document.getElementById('ppC').innerHTML=projs.map(function(p){
+    return '<div class="pj c'+p.st+'"><div class="pm"><span class="bd b'+p.st+'">'+p.st+'</span><span class="bd bid">'+p.id+'</span></div><div class="ptl">'+p.title+'</div><div class="pdc">'+p.desc+'</div></div>';
+  }).join('')||'<div style="color:#999;padding:1rem 0;font-size:13px">매핑된 과제 없음</div>';
+  document.getElementById('ppI').innerHTML='<div class="ins">'+m.insight+'</div>';
+  document.getElementById('pp').classList.add('open');
+  renderSeg();
+}
+
+init();
+</script>
+</body>
+</html>
